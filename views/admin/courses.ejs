@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Courses - EmoLearn Admin</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <a href="/admin" class="navbar-brand">
+      <svg viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+      </svg>
+      EmoLearn Admin
+    </a>
+    <div class="navbar-menu">
+      <a href="/admin" class="navbar-item">Dashboard</a>
+      <a href="/admin/courses" class="navbar-item active">Courses</a>
+      <a href="/admin/lessons" class="navbar-item">Lessons</a>
+      <div class="navbar-user">
+        <span><%= user.name %></span>
+        <div class="user-avatar">A</div>
+        <a href="/auth/logout" class="btn btn-sm btn-secondary">Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <div style="padding: 100px 40px 40px; max-width: 1200px; margin: 0 auto;">
+    <div class="admin-header">
+      <h1 class="admin-title">Manage Courses</h1>
+      <button class="btn btn-primary" onclick="showAddCourseModal()">+ Add Course</button>
+    </div>
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Title</th>
+            <th>Instructor</th>
+            <th>Difficulty</th>
+            <th>Lessons</th>
+            <th>Enrolled</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="courses-table">
+          <% courses.forEach(course => { %>
+            <tr>
+              <td><%= course.id %></td>
+              <td><%= course.title %></td>
+              <td><%= course.instructor %></td>
+              <td><span class="course-badge difficulty-<%= course.difficulty.toLowerCase() %>"><%= course.difficulty %></span></td>
+              <td><%= course.lesson_count || 0 %></td>
+              <td><%= course.enrollment_count || 0 %></td>
+              <td class="table-actions">
+                <button class="btn btn-sm btn-secondary" onclick="editCourse(<%= course.id %>, '<%= course.title %>', '<%= course.description %>', '<%= course.instructor %>', '<%= course.difficulty %>')">Edit</button>
+                <button class="btn btn-sm btn-secondary" style="color: var(--danger);" onclick="deleteCourse(<%= course.id %>)">Delete</button>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Add/Edit Course Modal -->
+  <div class="modal-overlay" id="course-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="course-modal-title">Add New Course</h2>
+      </div>
+      
+      <form id="course-form" enctype="multipart/form-data">
+        <input type="hidden" id="course-id" name="id">
+        
+        <div class="form-group">
+          <label class="form-label">Course Title</label>
+          <input type="text" id="course-title" name="title" class="form-input" required>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea id="course-description" name="description" class="form-textarea"></textarea>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">Instructor Name</label>
+          <input type="text" id="course-instructor" name="instructor" class="form-input" required>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">Difficulty</label>
+          <select id="course-difficulty" name="difficulty" class="form-select">
+            <option value="Beginner">Beginner</option>
+            <option value="Intermediate">Intermediate</option>
+            <option value="Advanced">Advanced</option>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">Thumbnail Image</label>
+          <input type="file" id="course-thumbnail" name="thumbnail" class="form-input" accept="image/*">
+        </div>
+        
+        <div style="display: flex; gap: 12px; justify-content: flex-end;">
+          <button type="button" class="btn btn-secondary" onclick="closeCourseModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Course</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    function showAddCourseModal() {
+      document.getElementById('course-modal-title').textContent = 'Add New Course';
+      document.getElementById('course-form').reset();
+      document.getElementById('course-id').value = '';
+      document.getElementById('course-modal').classList.add('active');
+    }
+    
+    function editCourse(id, title, description, instructor, difficulty) {
+      document.getElementById('course-modal-title').textContent = 'Edit Course';
+      document.getElementById('course-id').value = id;
+      document.getElementById('course-title').value = title;
+      document.getElementById('course-description').value = description || '';
+      document.getElementById('course-instructor').value = instructor;
+      document.getElementById('course-difficulty').value = difficulty;
+      document.getElementById('course-modal').classList.add('active');
+    }
+    
+    function closeCourseModal() {
+      document.getElementById('course-modal').classList.remove('active');
+    }
+    
+    document.getElementById('course-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const formData = new FormData();
+      formData.append('title', document.getElementById('course-title').value);
+      formData.append('description', document.getElementById('course-description').value);
+      formData.append('instructor', document.getElementById('course-instructor').value);
+      formData.append('difficulty', document.getElementById('course-difficulty').value);
+      
+      const thumbnail = document.getElementById('course-thumbnail').files[0];
+      if (thumbnail) {
+        formData.append('thumbnail', thumbnail);
+      }
+      
+      const courseId = document.getElementById('course-id').value;
+      const url = courseId ? `/admin/courses/${courseId}` : '/admin/courses';
+      const method = courseId ? 'PUT' : 'POST';
+      
+      try {
+        // For POST, use form submit; for PUT, use fetch
+        if (method === 'PUT') {
+          const data = {
+            title: document.getElementById('course-title').value,
+            description: document.getElementById('course-description').value,
+            instructor: document.getElementById('course-instructor').value,
+            difficulty: document.getElementById('course-difficulty').value
+          };
+          
+          await fetch(url, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+          });
+        } else {
+          await fetch(url, {
+            method: 'POST',
+            body: formData
+          });
+        }
+        
+        location.reload();
+      } catch (err) {
+        alert('Error saving course');
+      }
+    });
+    
+    async function deleteCourse(id) {
+      if (!confirm('Are you sure you want to delete this course? All lessons will also be deleted.')) return;
+      
+      try {
+        await fetch(`/admin/courses/${id}`, { method: 'DELETE' });
+        location.reload();
+      } catch (err) {
+        alert('Error deleting course');
+      }
+    }
+  </script>
+</body>
+</html>

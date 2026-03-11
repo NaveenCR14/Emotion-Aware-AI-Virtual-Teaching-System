@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - EmoLearn</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <a href="/dashboard" class="navbar-brand">
+      <svg viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+      </svg>
+      EmoLearn
+    </a>
+    <div class="navbar-menu">
+      <a href="/courses" class="navbar-item">Courses</a>
+      <a href="/dashboard" class="navbar-item active">Dashboard</a>
+      <div class="navbar-user">
+        <span><%= user.name %></span>
+        <div class="user-avatar"><%= user.name.charAt(0).toUpperCase() %></div>
+        <a href="/auth/logout" class="btn btn-sm btn-secondary">Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="dashboard-layout">
+    <aside class="dashboard-sidebar">
+      <ul class="sidebar-menu">
+        <li class="sidebar-item <%= section === 'overview' ? 'active' : '' %>" onclick="showSection('overview')">
+          📊 Overview
+        </li>
+        <li class="sidebar-item <%= section === 'courses' ? 'active' : '' %>" onclick="showSection('courses')">
+          📚 My Courses
+        </li>
+        <li class="sidebar-item <%= section === 'certificates' ? 'active' : '' %>" onclick="showSection('certificates')">
+          📜 Certificates
+        </li>
+      </ul>
+    </aside>
+
+    <main class="dashboard-content">
+      <!-- Overview Section -->
+      <section id="overview-section">
+        <h1 class="mb-4">Welcome back, <%= user.name %>!</h1>
+        
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon">📚</div>
+            <div class="stat-value"><%= enrollments.length %></div>
+            <div class="stat-label">Enrolled Courses</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">✅</div>
+            <div class="stat-value"><%= lessonsCompleted %></div>
+            <div class="stat-label">Lessons Completed</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">🎯</div>
+            <div class="stat-value"><%= quizAccuracy %>%</div>
+            <div class="stat-label">Quiz Accuracy</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">😊</div>
+            <div class="stat-value"><%= engagementScore %>%</div>
+            <div class="stat-label">Engagement Score</div>
+          </div>
+        </div>
+
+        <h2 class="mb-3">Continue Learning</h2>
+        <div class="courses-grid">
+          <% enrollments.slice(0, 3).forEach(enrollment => { %>
+            <div class="card course-card" onclick="window.location.href='/courses/<%= enrollment.course_id %>'">
+              <div class="card-image" style="background: linear-gradient(135deg, #e94560, #00d9a5); display: flex; align-items: center; justify-content: center;">
+                <span style="font-size: 3rem;">📚</span>
+              </div>
+              <div class="card-body">
+                <h3 class="card-title"><%= enrollment.title %></h3>
+                <div class="card-meta">
+                  <span>📖 <%= enrollment.completed_lessons %> / <%= enrollment.total_lessons %> lessons</span>
+                </div>
+                <div style="margin-top: 12px;">
+                  <div style="height: 6px; background: var(--border); border-radius: 3px; overflow: hidden;">
+                    <div style="height: 100%; width: <%= (enrollment.completed_lessons / enrollment.total_lessons) * 100 %>%; background: var(--success);"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          <% }); %>
+        </div>
+      </section>
+
+      <!-- My Courses Section -->
+      <section id="courses-section" class="hidden">
+        <h1 class="mb-4">My Courses</h1>
+        
+        <% if (enrollments.length === 0) { %>
+          <div style="text-align: center; padding: 60px;">
+            <p class="text-muted mb-3">You haven't enrolled in any courses yet.</p>
+            <a href="/courses" class="btn btn-primary">Browse Courses</a>
+          </div>
+        <% } else { %>
+          <div class="courses-grid">
+            <% enrollments.forEach(enrollment => { %>
+              <div class="card course-card" onclick="window.location.href='/courses/<%= enrollment.course_id %>'">
+                <div class="card-image" style="background: linear-gradient(135deg, #e94560, #00d9a5); display: flex; align-items: center; justify-content: center;">
+                  <span style="font-size: 3rem;">📚</span>
+                </div>
+                <div class="card-body">
+                  <h3 class="card-title"><%= enrollment.title %></h3>
+                  <p class="card-text"><%= enrollment.description %></p>
+                  <div class="card-meta">
+                    <span>👤 <%= enrollment.instructor %></span>
+                    <span>📖 <%= enrollment.completed_lessons %> / <%= enrollment.total_lessons %></span>
+                  </div>
+                  <div style="margin-top: 12px;">
+                    <div style="height: 6px; background: var(--border); border-radius: 3px; overflow: hidden;">
+                      <div style="height: 100%; width: <%= (enrollment.completed_lessons / enrollment.total_lessons) * 100 %>%; background: var(--success);"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            <% }); %>
+          </div>
+        <% } %>
+      </section>
+
+      <!-- Certificates Section -->
+      <section id="certificates-section" class="hidden">
+        <h1 class="mb-4">My Certificates</h1>
+        
+        <% if (!certificates || certificates.length === 0) { %>
+          <div style="text-align: center; padding: 60px;">
+            <p class="text-muted mb-3">You haven't earned any certificates yet.</p>
+            <p class="text-muted">Complete all lessons in a course to earn a certificate!</p>
+          </div>
+        <% } else { %>
+          <div class="certificates-grid">
+            <% certificates.forEach(cert => { %>
+              <div class="certificate-card">
+                <div class="certificate-preview">
+                  <h3>Certificate of Completion</h3>
+                  <h2>EmoLearn</h2>
+                </div>
+                <div class="certificate-body">
+                  <div class="certificate-course"><%= cert.course_name %></div>
+                  <div class="certificate-date">Completed on <%= cert.completion_date %></div>
+                  <button class="btn btn-primary btn-sm" onclick="downloadCertificate('<%= cert.certificate_id %>')">
+                    Download PDF
+                  </button>
+                </div>
+              </div>
+            <% }); %>
+          </div>
+        <% } %>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    function showSection(section) {
+      document.querySelectorAll('.sidebar-item').forEach(item => item.classList.remove('active'));
+      event.target.classList.add('active');
+      
+      document.getElementById('overview-section').classList.add('hidden');
+      document.getElementById('courses-section').classList.add('hidden');
+      document.getElementById('certificates-section').classList.add('hidden');
+      
+      document.getElementById(section + '-section').classList.remove('hidden');
+    }
+    
+    function downloadCertificate(certId) {
+      window.location.href = '/api/certificates/' + certId;
+    }
+  </script>
+</body>
+</html>

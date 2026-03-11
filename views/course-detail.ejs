@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= course.title %> - EmoLearn</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <a href="/dashboard" class="navbar-brand">
+      <svg viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+      </svg>
+      EmoLearn
+    </a>
+    <div class="navbar-menu">
+      <a href="/courses" class="navbar-item">Courses</a>
+      <a href="/dashboard" class="navbar-item">Dashboard</a>
+      <div class="navbar-user">
+        <span><%= user.name %></span>
+        <div class="user-avatar"><%= user.name.charAt(0).toUpperCase() %></div>
+        <a href="/auth/logout" class="btn btn-sm btn-secondary">Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <div style="padding: 100px 40px 40px; max-width: 1200px; margin: 0 auto;">
+    <div style="display: grid; grid-template-columns: 1fr 350px; gap: 40px;">
+      <!-- Main Content -->
+      <div>
+        <div style="background: var(--surface); border-radius: var(--radius-lg); padding: 32px; margin-bottom: 24px;">
+          <span class="course-badge difficulty-<%= course.difficulty.toLowerCase() %>" style="margin-bottom: 16px; display: inline-block;"><%= course.difficulty %></span>
+          <h1 style="font-size: 2rem; margin-bottom: 16px;"><%= course.title %></h1>
+          <p style="color: var(--text-secondary); font-size: 1.1rem; line-height: 1.8; margin-bottom: 24px;"><%= course.description %></p>
+          <div style="display: flex; gap: 24px; color: var(--text-secondary);">
+            <span>👤 Instructor: <strong style="color: var(--text-primary);"><%= course.instructor %></strong></span>
+            <span>📖 <%= lessons.length %> Lessons</span>
+          </div>
+        </div>
+
+        <div class="curriculum-section">
+          <h2 class="curriculum-title">Course Curriculum</h2>
+          <ul class="lesson-list">
+            <% lessons.forEach((lesson, index) => { %>
+              <% const isCompleted = progress.some(p => p.lesson_id === lesson.id && p.completed); %>
+              <li class="lesson-item <%= isCompleted ? 'completed' : '' %>" onclick="<%= enrollment ? `startLesson(${lesson.id})` : '' %>">
+                <div class="lesson-icon">
+                  <% if (isCompleted) { %>
+                    ✓
+                  <% } else { %>
+                    <%= index + 1 %>
+                  <% } %>
+                </div>
+                <div class="lesson-info">
+                  <h4><%= lesson.title %></h4>
+                  <span><%= lesson.description ? lesson.description.substring(0, 60) + '...' : 'No description' %></span>
+                </div>
+              </li>
+            <% }); %>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Sidebar -->
+      <div>
+        <div style="background: var(--surface); border-radius: var(--radius-lg); padding: 24px; position: sticky; top: 100px;">
+          <% if (enrollment) { %>
+            <div style="text-align: center; margin-bottom: 20px;">
+              <span class="text-success">✓ Enrolled</span>
+            </div>
+            <% if (lessons.length > 0) { %>
+              <button class="btn btn-primary" style="width: 100%;" onclick="startLesson(<%= lessons[0].id %>)">
+                Continue Learning
+              </button>
+            <% } %>
+          <% } else { %>
+            <button class="btn btn-primary" style="width: 100%;" onclick="enrollInCourse(<%= course.id %>)">
+              Enroll Now - Free
+            </button>
+          <% } %>
+          
+          <div style="margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--border);">
+            <h4 style="margin-bottom: 16px;">This course includes:</h4>
+            <ul style="list-style: none; color: var(--text-secondary);">
+              <li style="margin-bottom: 12px;">📹 <%= lessons.length %> video lessons</li>
+              <li style="margin-bottom: 12px;">🧠 Emotion-based engagement</li>
+              <li style="margin-bottom: 12px;">🎯 AI-generated quizzes</li>
+              <li style="margin-bottom: 12px;">📜 Certificate of completion</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    async function enrollInCourse(courseId) {
+      try {
+        const res = await fetch('/api/enrollments', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ course_id: courseId })
+        });
+        const data = await res.json();
+        if (data.success) {
+          location.reload();
+        } else {
+          alert(data.message || 'Failed to enroll');
+        }
+      } catch (err) {
+        alert('Error enrolling in course');
+      }
+    }
+    
+    function startLesson(lessonId) {
+      window.location.href = '/lessons/' + lessonId;
+    }
+  </script>
+</body>
+</html>

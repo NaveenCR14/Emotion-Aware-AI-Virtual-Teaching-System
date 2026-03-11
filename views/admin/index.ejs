@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - EmoLearn</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <a href="/admin" class="navbar-brand">
+      <svg viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+      </svg>
+      EmoLearn Admin
+    </a>
+    <div class="navbar-menu">
+      <a href="/admin" class="navbar-item active">Dashboard</a>
+      <a href="/admin/courses" class="navbar-item">Courses</a>
+      <a href="/admin/lessons" class="navbar-item">Lessons</a>
+      <div class="navbar-user">
+        <span><%= user.name %></span>
+        <div class="user-avatar">A</div>
+        <a href="/auth/logout" class="btn btn-sm btn-secondary">Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <div style="padding: 100px 40px 40px; max-width: 1200px; margin: 0 auto;">
+    <h1 class="admin-title mb-4">Admin Dashboard</h1>
+    
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">📚</div>
+        <div class="stat-value"><%= stats.totalCourses %></div>
+        <div class="stat-label">Total Courses</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">📖</div>
+        <div class="stat-value"><%= stats.totalLessons %></div>
+        <div class="stat-label">Total Lessons</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">👨‍🎓</div>
+        <div class="stat-value"><%= stats.totalStudents %></div>
+        <div class="stat-label">Total Students</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">📝</div>
+        <div class="stat-value"><%= stats.totalEnrollments %></div>
+        <div class="stat-label">Total Enrollments</div>
+      </div>
+    </div>
+
+    <div class="mt-4">
+      <h2 class="mb-3">Recent Courses</h2>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Instructor</th>
+              <th>Difficulty</th>
+              <th>Lessons</th>
+              <th>Enrolled</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% courses.slice(0, 5).forEach(course => { %>
+              <tr>
+                <td><%= course.title %></td>
+                <td><%= course.instructor %></td>
+                <td><span class="course-badge difficulty-<%= course.difficulty.toLowerCase() %>"><%= course.difficulty %></span></td>
+                <td><%= course.lesson_count || 0 %></td>
+                <td><%= course.enrollment_count || 0 %></td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

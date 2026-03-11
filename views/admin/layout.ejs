@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin - EmoLearn</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <a href="/admin" class="navbar-brand">
+      <svg viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+      </svg>
+      EmoLearn Admin
+    </a>
+    <div class="navbar-menu">
+      <a href="/admin" class="navbar-item">Dashboard</a>
+      <a href="/admin/courses" class="navbar-item">Courses</a>
+      <a href="/admin/lessons" class="navbar-item">Lessons</a>
+      <div class="navbar-user">
+        <span><%= user.name %></span>
+        <div class="user-avatar">A</div>
+        <a href="/auth/logout" class="btn btn-sm btn-secondary">Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <ul class="admin-menu">
+        <li class="admin-menu-item" onclick="window.location.href='/admin'">📊 Overview</li>
+        <li class="admin-menu-item" onclick="window.location.href='/admin/courses'">📚 Courses</li>
+        <li class="admin-menu-item" onclick="window.location.href='/admin/lessons'">📖 Lessons</li>
+      </ul>
+    </aside>
+
+    <main class="admin-content">
+      <%- body %>
+    </main>
+  </div>
+</body>
+</html>

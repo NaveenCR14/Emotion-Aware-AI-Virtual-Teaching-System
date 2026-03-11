@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Course Catalog - EmoLearn</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <a href="/dashboard" class="navbar-brand">
+      <svg viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+      </svg>
+      EmoLearn
+    </a>
+    <div class="navbar-menu">
+      <a href="/courses" class="navbar-item active">Courses</a>
+      <a href="/dashboard" class="navbar-item">Dashboard</a>
+      <div class="navbar-user">
+        <span><%= user.name %></span>
+        <div class="user-avatar"><%= user.name.charAt(0).toUpperCase() %></div>
+        <a href="/auth/logout" class="btn btn-sm btn-secondary">Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="page-header">
+    <div class="container">
+      <h1 class="page-title">Course Catalog</h1>
+      <p class="page-subtitle">Explore our collection of courses and start learning today</p>
+    </div>
+  </div>
+
+  <section class="courses-section">
+    <div class="container">
+      <div class="courses-grid" id="courses-grid">
+        <!-- Courses loaded dynamically -->
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const courses = <%- JSON.stringify(courses) %>;
+    const currentUserId = <%= user.userId %>;
+    
+    function renderCourses() {
+      const container = document.getElementById('courses-grid');
+      container.innerHTML = courses.map(course => `
+        <div class="card course-card" onclick="viewCourse(${course.id})">
+          <div class="card-image" style="background: linear-gradient(135deg, ${getRandomColor()}, ${getRandomColor()}); display: flex; align-items: center; justify-content: center;">
+            <span style="font-size: 3rem;">📚</span>
+          </div>
+          <div class="card-body">
+            <h3 class="card-title">${course.title}</h3>
+            <p class="card-text">${course.description || ''}</p>
+            <div class="card-meta">
+              <span>👤 ${course.instructor}</span>
+              <span>📖 ${course.lesson_count || 0} lessons</span>
+            </div>
+            <div class="card-meta mt-2">
+              <span class="course-badge difficulty-${course.difficulty.toLowerCase()}">${course.difficulty}</span>
+              <button class="btn btn-sm ${course.enrolled > 0 ? 'btn-success' : 'btn-primary'}" onclick="event.stopPropagation(); enrollCourse(${course.id})">
+                ${course.enrolled > 0 ? 'Continue Learning' : 'Enroll Now'}
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+    
+    function getRandomColor() {
+      const colors = ['#e94560', '#00d9a5', '#ffc93c', '#6c5ce7', '#00b894', '#fd79a8', '#0984e3', '#fdcb6e'];
+      return colors[Math.floor(Math.random() * colors.length)];
+    }
+    
+    function viewCourse(courseId) {
+      window.location.href = '/courses/' + courseId;
+    }
+    
+    async function enrollCourse(courseId) {
+      try {
+        const res = await fetch('/api/enrollments', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ course_id: courseId })
+        });
+        const data = await res.json();
+        if (data.success) {
+          window.location.href = '/courses/' + courseId;
+        } else {
+          alert(data.message || 'Failed to enroll');
+        }
+      } catch (err) {
+        alert('Error enrolling in course');
+      }
+    }
+    
+    renderCourses();
+  </script>
+</body>
+</html>
