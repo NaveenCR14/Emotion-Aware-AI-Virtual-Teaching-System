@@ -4,476 +4,456 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><%= lesson.title %> - EmoLearn</title>
-  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/udemy-style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
 </head>
 <body>
-  <nav class="navbar">
-    <a href="/dashboard" class="navbar-brand">
-      <svg viewBox="0 0 24 24" fill="currentColor">
-        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
-      </svg>
-      EmoLearn
-    </a>
-    <div class="navbar-menu">
-      <a href="/courses" class="navbar-item">Courses</a>
-      <a href="/dashboard" class="navbar-item">Dashboard</a>
-      <div class="navbar-user">
-        <span><%= user.name %></span>
-        <div class="user-avatar"><%= user.name.charAt(0).toUpperCase() %></div>
-        <a href="/auth/logout" class="btn btn-sm btn-secondary">Logout</a>
+  <!-- Header -->
+  <header class="header">
+    <div class="header-top">
+      <a href="/dashboard" class="logo">Emo<span>Learn</span></a>
+      
+      <div class="header-links">
+        <a href="/dashboard" class="header-link">My Learning</a>
+        <a href="/courses" class="header-link">All Courses</a>
+        <span class="header-link"><%= user.name.charAt(0).toUpperCase() %></span>
+        <a href="/auth/logout" class="login-btn">Log out</a>
       </div>
     </div>
-  </nav>
+  </header>
 
-  <div class="lesson-layout">
-    <!-- Left Section - Video Player -->
+  <!-- Lesson Page -->
+  <div class="lesson-page">
+    <!-- Main Video Section -->
     <div class="lesson-main">
       <div class="video-container">
         <iframe 
-          id="video-player"
-          class="video-player"
-          src="<%= lesson.video_url %>"
+          src="<%= videoUrl %>" 
           title="<%= lesson.title %>"
-          frameborder="0"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          frameborder="0" 
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
           allowfullscreen>
         </iframe>
       </div>
       
-      <div class="lesson-info">
-        <h1 class="lesson-title"><%= lesson.title %></h1>
+      <div class="lesson-details">
+        <h1 class="lesson-title-main"><%= lesson.title %></h1>
         <p class="lesson-description"><%= lesson.description %></p>
         
-        <div class="lesson-nav">
-          <% 
-            const currentIndex = allLessons.findIndex(l => l.id === lesson.id);
-            const prevLesson = currentIndex > 0 ? allLessons[currentIndex - 1] : null;
-            const nextLesson = currentIndex < allLessons.length - 1 ? allLessons[currentIndex + 1] : null;
-          %>
-          
+        <div style="margin-top: 24px; display: flex; gap: 12px;">
           <% if (prevLesson) { %>
             <a href="/lessons/<%= prevLesson.id %>" class="btn btn-secondary">← Previous</a>
-          <% } else { %>
-            <div></div>
           <% } %>
-          
-          <button class="btn btn-success" onclick="markComplete(<%= lesson.id %>)">
-            ✓ Mark Complete
-          </button>
-          
           <% if (nextLesson) { %>
             <a href="/lessons/<%= nextLesson.id %>" class="btn btn-primary">Next →</a>
-          <% } else { %>
-            <div></div>
           <% } %>
+          <button class="btn btn-success" onclick="markComplete(<%= lesson.id %>)">✓ Mark Complete</button>
         </div>
       </div>
     </div>
 
-    <!-- Right Section - Emotion Panel -->
+    <!-- Sidebar - Emotion Detection -->
     <div class="lesson-sidebar">
       <div class="emotion-panel">
-        <h3 class="emotion-panel-title">🧠 Emotion Detection</h3>
+        <h3 class="emotion-title">🧠 Emotion Detection</h3>
         
-        <div class="webcam-container">
+        <div class="webcam-preview">
           <video id="webcam" autoplay playsinline></video>
-          <div class="webcam-placeholder" id="webcam-placeholder">
-            <p>Click to enable<br>emotion detection</p>
-          </div>
+          <canvas id="canvas" style="display: none;"></canvas>
         </div>
         
         <div class="current-emotion">
-          <span class="emotion-emoji" id="emotion-emoji">😐</span>
-          <div class="emotion-name" id="emotion-name">Neutral</div>
-          <div style="color: var(--text-secondary); font-size: 0.9rem;">
-            Confidence: <span id="confidence-value">0</span>%
-          </div>
+          <p class="emotion-label">Current Emotion</p>
+          <p class="emotion-value" id="emotion-label">Detecting...</p>
           <div class="confidence-bar">
-            <div class="confidence-fill" id="confidence-fill" style="width: 0%;"></div>
+            <div class="confidence-fill" id="confidence-bar" style="width: 0%;"></div>
           </div>
+          <p style="font-size: 12px; color: #6a6f73; margin-top: 4px;" id="confidence-text">0%</p>
         </div>
         
-        <div>
-          <h4 style="margin-bottom: 12px; font-size: 0.9rem; color: var(--text-secondary);">Emotion Timeline</h4>
-          <div class="emotion-timeline" id="emotion-timeline">
-            <span>😐</span><span>😐</span><span>😐</span><span>😐</span><span>😐</span><span>😐</span><span>😐</span><span>😐</span><span>😐</span><span>😐</span>
-          </div>
+        <div class="emotion-timeline" id="emotion-timeline">
+          <!-- Timeline will be populated by JS -->
         </div>
         
         <div class="privacy-notice">
-          🔒 Your webcam is used only for emotion detection. No video recordings are stored. All data remains private.
+          <p>🔒 Your webcam is used only for emotion detection. No video recordings are stored. All data remains private.</p>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Engagement Activity Modal -->
-  <div class="modal-overlay" id="engagement-modal">
-    <div class="modal">
+  <!-- Engagement Modal -->
+  <div id="engagement-modal" class="engagement-modal" style="display: none;">
+    <div class="modal-content">
       <div class="modal-header">
-        <h2 class="modal-title">Let's Refresh Your Mind! 🧠</h2>
-        <p class="modal-subtitle">We noticed you might need a break. Choose an activity to continue:</p>
+        <h2>😔 We noticed you might be losing focus</h2>
+        <p>Let's refresh your mind with a quick activity!</p>
       </div>
       
-      <div class="activity-options" id="activity-options">
-        <div class="activity-option" onclick="startBreak()">
-          <div class="activity-icon">☕</div>
-          <div class="activity-text">
-            <h4>Take a Short Break</h4>
-            <p>Rest your mind for 2 minutes</p>
-          </div>
-        </div>
+      <div class="activity-options">
+        <button class="activity-btn" onclick="startBreak()">
+          ☕ Take a Short Break
+          <p style="font-size: 12px; color: #6a6f73; margin-top: 4px;">2-minute rest to recharge</p>
+        </button>
         
-        <div class="activity-option" onclick="startQuiz('course')">
-          <div class="activity-icon">📝</div>
-          <div class="activity-text">
-            <h4>Course Quiz</h4>
-            <p>Test your knowledge from this lesson</p>
-          </div>
-        </div>
+        <button class="activity-btn" onclick="startQuiz()">
+          📝 Take a Course Quiz
+          <p style="font-size: 12px; color: #6a6f73; margin-top: 4px;">Test your knowledge with 5 questions</p>
+        </button>
         
-        <div class="activity-option" onclick="startQuiz('logical')">
-          <div class="activity-icon">🧩</div>
-          <div class="activity-text">
-            <h4>Logical Questions</h4>
-            <p>Brain teasers to wake up your mind</p>
-          </div>
-        </div>
+        <button class="activity-btn" onclick="startLogicalQuiz()">
+          🧩 Try Logical Questions
+          <p style="font-size: 12px; color: #6a6f73; margin-top: 4px;">Exercise your brain with puzzles</p>
+        </button>
+        
+        <button class="activity-btn" onclick="resumeVideo()">
+          ▶️ Continue Anyway
+          <p style="font-size: 12px; color: #6a6f73; margin-top: 4px;">Resume the video without activity</p>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quiz Modal -->
+  <div id="quiz-modal" class="engagement-modal" style="display: none;">
+    <div class="modal-content quiz-container">
+      <div class="modal-header">
+        <h2>📝 Course Quiz</h2>
+        <p id="quiz-progress">Question 1 of 5</p>
       </div>
       
-      <!-- Break Timer -->
-      <div class="break-timer hidden" id="break-timer">
-        <div class="timer-display" id="timer-display">2:00</div>
-        <p class="break-message">You look a bit tired. Take a short break and come back refreshed.</p>
-        <button class="btn btn-primary" onclick="endBreak()">Skip Break</button>
+      <div id="quiz-content">
+        <!-- Quiz questions will be loaded here -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Logical Quiz Modal -->
+  <div id="logical-modal" class="engagement-modal" style="display: none;">
+    <div class="modal-content quiz-container">
+      <div class="modal-header">
+        <h2>🧩 Logical Questions</h2>
+        <p id="logical-progress">Question 1 of 5</p>
       </div>
       
-      <!-- Quiz Container -->
-      <div class="quiz-container hidden" id="quiz-container">
-        <div class="quiz-progress" id="quiz-progress"></div>
-        <div id="quiz-content"></div>
+      <div id="logical-content">
+        <!-- Logical questions will be loaded here -->
       </div>
-      
-      <!-- Quiz Results -->
-      <div class="quiz-results hidden" id="quiz-results">
-        <div class="quiz-score" id="quiz-score">0 / 0</div>
-        <p class="quiz-message" id="quiz-message">Great job! Your mind is refreshed. Let's continue learning.</p>
-        <button class="btn btn-primary" onclick="closeEngagementModal()">Continue Learning</button>
-      </div>
+    </div>
+  </div>
+
+  <!-- Break Modal -->
+  <div id="break-modal" class="engagement-modal" style="display: none;">
+    <div class="modal-content break-timer">
+      <h2>☕ Take a Break</h2>
+      <p class="break-message">You look a bit tired. Take a short break and come back refreshed.</p>
+      <div class="timer-display" id="timer-display">2:00</div>
+      <button class="btn btn-primary" onclick="skipBreak()">Skip Break</button>
+    </div>
+  </div>
+
+  <!-- Result Modal -->
+  <div id="result-modal" class="engagement-modal" style="display: none;">
+    <div class="modal-content quiz-result">
+      <h2 id="result-title">Great Job! 🎉</h2>
+      <p class="quiz-score" id="result-score">4 / 5</p>
+      <p class="quiz-message" id="result-message">Your mind is refreshed. Let's continue learning!</p>
+      <button class="btn btn-primary" onclick="closeResult()">Continue Learning</button>
     </div>
   </div>
 
   <script>
-    const lessonId = <%= lesson.id %>;
-    const courseId = <%= course.id %>;
-    const courseTitle = '<%= course.title %>';
-    const lessonTitle = '<%= lesson.title %>';
-    const lessonDescription = '<%= lesson.description || "" %>';
-    
-    let player;
+    // Emotion detection state
     let emotionHistory = [];
-    let negativeEmotionCount = 0;
-    let engagementTriggered = false;
+    let consecutiveNegativeCount = 0;
     let isVideoPaused = false;
-    
-    // YouTube API
-    var tag = document.createElement('script');
-    tag.src = 'https://www.youtube.com/iframe_api';
-    var firstScriptTag = document.getElementsByTagName('script')[0];
-    firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
-    
-    function onYouTubeIframeAPIReady() {
-      player = new YT.Player('video-player', {
-        events: {
-          'onStateChange': onPlayerStateChange
-        }
-      });
-    }
-    
-    function onPlayerStateChange(event) {
-      if (event.data == YT.PlayerState.PLAYING) {
-        startEmotionDetection();
-      } else if (event.data == YT.PlayerState.PAUSED) {
-        isVideoPaused = true;
-      }
-    }
-    
-    function markComplete(lessonId) {
-      fetch('/api/progress', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ lesson_id: lessonId })
-      })
-      .then(res => res.json())
-      .then(data => {
-        if (data.success) {
-          alert('Lesson marked as complete!');
-          if (data.allCompleted) {
-            generateCertificate();
-          }
-        }
-      });
-    }
-    
-    function generateCertificate() {
-      fetch('/api/certificates/generate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ course_id: courseId })
-      })
-      .then(res => res.json())
-      .then(data => {
-        if (data.success && confirm('Congratulations! You completed the course! Would you like to download your certificate?')) {
-          window.location.href = '/api/certificates/' + data.certificate.certificate_id;
-        }
-      });
-    }
-    
-    // Emotion Detection
-    async function startEmotionDetection() {
-      const video = document.getElementById('webcam');
-      const placeholder = document.getElementById('webcam-placeholder');
-      
+    let videoPlayer = null;
+
+    const emotionEmojis = {
+      happy: '😊',
+      sad: '😢',
+      angry: '😠',
+      neutral: '😐',
+      surprised: '😲'
+    };
+
+    async function initEmotionDetection() {
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-        video.srcObject = stream;
-        placeholder.style.display = 'none';
+        const video = document.getElementById('webcam');
         
         // Load face-api.js models
-        await faceapi.nets.tinyFaceDetector.loadFromUri('https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/');
-        await faceapi.nets.faceExpressionNet.loadFromUri('https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/');
+        const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model';
+        await faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL);
+        await faceapi.nets.faceExpressionNet.loadFromUri(MODEL_URL);
         
-        detectEmotions(video);
+        // Start webcam
+        const stream = await navigator.mediaDevices.getUserMedia({ 
+          video: { facingMode: 'user', width: 320, height: 240 } 
+        });
+        video.srcObject = stream;
+        
+        // Start emotion detection
+        video.addEventListener('play', () => {
+          detectEmotions();
+        });
+        
       } catch (err) {
-        console.error('Webcam error:', err);
-        placeholder.innerHTML = '<p>Camera access denied</p>';
+        console.error('Emotion detection init error:', err);
+        document.getElementById('emotion-label').textContent = 'Camera not available';
       }
     }
-    
-    async function detectEmotions(video) {
-      if (!video.srcObject || engagementTriggered) return;
+
+    async function detectEmotions() {
+      const video = document.getElementById('webcam');
+      const canvas = document.getElementById('canvas');
+      const label = document.getElementById('emotion-label');
+      const bar = document.getElementById('confidence-bar');
+      const text = document.getElementById('confidence-text');
+      const timeline = document.getElementById('emotion-timeline');
       
-      const detections = await faceapi.detectAllFaces(video, new faceapi.TinyFaceDetectorOptions())
-        .withFaceExpressions();
+      const displaySize = { width: video.videoWidth, height: video.videoHeight };
+      faceapi.matchDimensions(canvas, displaySize);
       
-      if (detections.length > 0) {
-        const expressions = detections[0].expressions;
-        const emotions = ['happy', 'sad', 'angry', 'neutral', 'surprised'];
+      setInterval(async () => {
+        if (video.paused || video.ended) return;
         
-        let maxEmotion = 'neutral';
-        let maxConfidence = 0;
+        const detections = await faceapi.detectAllFaces(video, new faceapi.TinyFaceDetectorOptions())
+          .withFaceExpressions();
         
-        for (const emotion of emotions) {
-          if (expressions[emotion] > maxConfidence) {
-            maxConfidence = expressions[emotion];
-            maxEmotion = emotion;
-          }
-        }
-        
-        // Only update if confidence > 70%
-        if (maxConfidence > 0.7) {
-          updateEmotionDisplay(maxEmotion, maxConfidence);
+        if (detections.length > 0) {
+          const expressions = detections[0].expressions;
+          const emotion = Object.keys(expressions).reduce((a, b) => expressions[a] > expressions[b] ? a : b);
+          const confidence = Math.round(expressions[emotion] * 100);
           
-          // Log emotion
-          fetch('/api/emotion/log', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              lesson_id: lessonId,
-              emotion: maxEmotion,
-              confidence: maxConfidence
-            })
-          });
-          
-          // Track negative emotions
-          if (maxEmotion === 'sad' || maxEmotion === 'angry') {
-            negativeEmotionCount++;
-            if (negativeEmotionCount >= 3 && !engagementTriggered) {
-              triggerEngagement();
+          // Only update if confidence > 70%
+          if (confidence >= 70) {
+            label.textContent = emotionEmojis[emotion] + ' ' + emotion.charAt(0).toUpperCase() + emotion.slice(1);
+            bar.style.width = confidence + '%';
+            text.textContent = confidence + '%';
+            
+            // Add to history
+            emotionHistory.push({ emotion, confidence, timestamp: Date.now() });
+            if (emotionHistory.length > 10) emotionHistory.shift();
+            
+            // Update timeline
+            timeline.innerHTML = emotionHistory.slice(-10).map(e => 
+              '<span class="timeline-emotion">' + emotionEmojis[e.emotion] + '</span>'
+            ).join('');
+            
+            // Check for negative emotions (sad or angry)
+            if (emotion === 'sad' || emotion === 'angry') {
+              consecutiveNegativeCount++;
+              if (consecutiveNegativeCount >= 3 && !isVideoPaused) {
+                triggerEngagement();
+              }
+            } else {
+              consecutiveNegativeCount = 0;
             }
-          } else {
-            negativeEmotionCount = 0;
           }
         }
-      }
-      
-      setTimeout(() => detectEmotions(video), 2000);
+      }, 2000);
     }
-    
-    function updateEmotionDisplay(emotion, confidence) {
-      const emojiMap = {
-        'happy': '😊',
-        'sad': '😢',
-        'angry': '😠',
-        'neutral': '😐',
-        'surprised': '😲'
-      };
-      
-      document.getElementById('emotion-emoji').textContent = emojiMap[emotion] || '😐';
-      document.getElementById('emotion-name').textContent = emotion.charAt(0).toUpperCase() + emotion.slice(1);
-      document.getElementById('confidence-value').textContent = Math.round(confidence * 100);
-      document.getElementById('confidence-fill').style.width = (confidence * 100) + '%';
-      
-      // Update timeline
-      emotionHistory.push(emojiMap[emotion] || '😐');
-      if (emotionHistory.length > 10) emotionHistory.shift();
-      
-      document.getElementById('emotion-timeline').innerHTML = emotionHistory
-        .map(e => `<span>${e}</span>`)
-        .join('');
-    }
-    
+
     function triggerEngagement() {
-      engagementTriggered = true;
-      
-      // Pause video
-      if (player && player.pauseVideo) {
-        player.pauseVideo();
-      }
-      
-      // Show modal
-      document.getElementById('engagement-modal').classList.add('active');
+      isVideoPaused = true;
+      document.getElementById('engagement-modal').style.display = 'flex';
     }
-    
+
+    function resumeVideo() {
+      closeAllModals();
+      isVideoPaused = false;
+      consecutiveNegativeCount = 0;
+    }
+
     function startBreak() {
-      document.getElementById('activity-options').classList.add('hidden');
-      document.getElementById('break-timer').classList.remove('hidden');
+      closeAllModals();
+      document.getElementById('break-modal').style.display = 'flex';
       
       let timeLeft = 120;
-      const timerDisplay = document.getElementById('timer-display');
+      const display = document.getElementById('timer-display');
       
       const timer = setInterval(() => {
-        timeLeft--;
-        const minutes = Math.floor(timeLeft / 60);
-        const seconds = timeLeft % 60;
-        timerDisplay.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+        const mins = Math.floor(timeLeft / 60);
+        const secs = timeLeft % 60;
+        display.textContent = mins + ':' + (secs < 10 ? '0' : '') + secs;
         
         if (timeLeft <= 0) {
           clearInterval(timer);
-          endBreak();
+          showResult('Break Complete! ☕', 0, 0, 'Great! You are refreshed. Ready to continue?');
         }
+        timeLeft--;
       }, 1000);
     }
-    
-    function endBreak() {
-      closeEngagementModal();
+
+    function skipBreak() {
+      showResult('Break Skipped', 0, 0, 'Ready to continue learning!');
     }
-    
-    let currentQuestions = [];
-    let currentQuestionIndex = 0;
-    let quizScore = 0;
-    
-    async function startQuiz(type) {
-      document.getElementById('activity-options').classList.add('hidden');
-      document.getElementById('quiz-container').classList.remove('hidden');
+
+    async function startQuiz() {
+      closeAllModals();
+      document.getElementById('quiz-modal').style.display = 'flex';
       
-      const res = await fetch('/api/quiz/generate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          course_title: courseTitle,
-          lesson_title: lessonTitle,
-          lesson_description: lessonDescription,
-          type: type
-        })
-      });
-      
-      const data = await res.json();
-      currentQuestions = data.questions || [];
-      currentQuestionIndex = 0;
-      quizScore = 0;
-      
-      showQuestion();
+      try {
+        const res = await fetch('/api/quiz/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            course_title: '<%= course.title %>',
+            lesson_title: '<%= lesson.title %>',
+            lesson_description: '<%= lesson.description %>',
+            type: 'course'
+          })
+        });
+        const data = await res.json();
+        showQuiz(data.questions || []);
+      } catch (err) {
+        alert('Error loading quiz');
+        resumeVideo();
+      }
     }
-    
-    function showQuestion() {
-      if (currentQuestionIndex >= currentQuestions.length) {
-        showQuizResults();
+
+    let quizQuestions = [];
+    let quizAnswers = [];
+    let currentQuizIndex = 0;
+
+    function showQuiz(questions) {
+      quizQuestions = questions;
+      currentQuizIndex = 0;
+      quizAnswers = [];
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      if (currentQuizIndex >= quizQuestions.length) {
+        const score = quizAnswers.filter((a, i) => a === quizQuestions[i].correct).length;
+        showResult('Quiz Complete! 📝', score, quizQuestions.length, 'Great job! Your mind is refreshed. Let\'s continue learning.');
         return;
       }
       
-      const question = currentQuestions[currentQuestionIndex];
-      const progressContainer = document.getElementById('quiz-progress');
-      progressContainer.innerHTML = currentQuestions.map((_, i) => 
-        `<div class="quiz-progress-item ${i < currentQuestionIndex ? 'completed' : i === currentQuestionIndex ? 'active' : ''}"></div>`
-      ).join('');
+      const q = quizQuestions[currentQuizIndex];
+      document.getElementById('quiz-progress').textContent = `Question ${currentQuizIndex + 1} of ${quizQuestions.length}`;
       
-      const contentContainer = document.getElementById('quiz-content');
-      contentContainer.innerHTML = `
-        <p class="quiz-question">${currentQuestionIndex + 1}. ${question.question}</p>
-        <div class="quiz-options">
-          ${question.options.map((option, i) => `
-            <div class="quiz-option" onclick="selectOption(${i})" data-index="${i}" data-correct="${question.correct}">
-              <span class="quiz-option-letter">${String.fromCharCode(65 + i)}</span>
-              <span>${option}</span>
-            </div>
-          `).join('')}
+      const content = document.getElementById('quiz-content');
+      content.innerHTML = `
+        <div class="quiz-question">
+          <h3>${q.question}</h3>
+          <div class="quiz-options">
+            ${q.options.map((opt, i) => `
+              <div class="quiz-option" onclick="selectAnswer(${i})">${opt}</div>
+            `).join('')}
+          </div>
         </div>
       `;
     }
-    
-    function selectOption(selectedIndex) {
-      const question = currentQuestions[currentQuestionIndex];
-      const options = document.querySelectorAll('.quiz-option');
+
+    function selectAnswer(index) {
+      quizAnswers.push(index);
+      currentQuizIndex++;
+      renderQuizQuestion();
+    }
+
+    async function startLogicalQuiz() {
+      closeAllModals();
+      document.getElementById('logical-modal').style.display = 'flex';
       
-      options.forEach((opt, i) => {
-        opt.style.pointerEvents = 'none';
-        if (i === question.correct) {
-          opt.classList.add('correct');
-        } else if (i === selectedIndex && selectedIndex !== question.correct) {
-          opt.classList.add('incorrect');
+      try {
+        const res = await fetch('/api/quiz/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ type: 'logical' })
+        });
+        const data = await res.json();
+        showLogicalQuiz(data.questions || []);
+      } catch (err) {
+        alert('Error loading questions');
+        resumeVideo();
+      }
+    }
+
+    let logicalQuestions = [];
+    let logicalAnswers = [];
+    let currentLogicalIndex = 0;
+
+    function showLogicalQuiz(questions) {
+      logicalQuestions = questions;
+      currentLogicalIndex = 0;
+      logicalAnswers = [];
+      renderLogicalQuestion();
+    }
+
+    function renderLogicalQuestion() {
+      if (currentLogicalIndex >= logicalQuestions.length) {
+        const score = logicalAnswers.filter((a, i) => a === logicalQuestions[i].correct).length;
+        showResult('Logical Quiz Complete! 🧩', score, logicalQuestions.length, 'Great job! Your mind is refreshed. Let\'s continue learning.');
+        return;
+      }
+      
+      const q = logicalQuestions[currentLogicalIndex];
+      document.getElementById('logical-progress').textContent = `Question ${currentLogicalIndex + 1} of ${logicalQuestions.length}`;
+      
+      const content = document.getElementById('logical-content');
+      content.innerHTML = `
+        <div class="quiz-question">
+          <h3>${q.question}</h3>
+          <div class="quiz-options">
+            ${q.options.map((opt, i) => `
+              <div class="quiz-option" onclick="selectLogicalAnswer(${i})">${opt}</div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function selectLogicalAnswer(index) {
+      logicalAnswers.push(index);
+      currentLogicalIndex++;
+      renderLogicalQuestion();
+    }
+
+    function showResult(title, score, total, message) {
+      closeAllModals();
+      document.getElementById('result-title').textContent = title;
+      document.getElementById('result-score').textContent = score + ' / ' + total;
+      document.getElementById('result-message').textContent = message;
+      document.getElementById('result-modal').style.display = 'flex';
+    }
+
+    function closeResult() {
+      document.getElementById('result-modal').style.display = 'none';
+      isVideoPaused = false;
+      consecutiveNegativeCount = 0;
+    }
+
+    function closeAllModals() {
+      document.getElementById('engagement-modal').style.display = 'none';
+      document.getElementById('quiz-modal').style.display = 'none';
+      document.getElementById('logical-modal').style.display = 'none';
+      document.getElementById('break-modal').style.display = 'none';
+    }
+
+    async function markComplete(lessonId) {
+      try {
+        const res = await fetch('/api/progress', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ lesson_id: lessonId })
+        });
+        const data = await res.json();
+        if (data.success) {
+          alert('Lesson marked as complete! ✅');
+          <% if (nextLesson) { %>
+            window.location.href = '/lessons/<%= nextLesson.id %>';
+          <% } else { %>
+            window.location.href = '/courses/<%= course.id %>';
+          <% } %>
         }
-      });
-      
-      if (selectedIndex === question.correct) {
-        quizScore++;
-      }
-      
-      setTimeout(() => {
-        currentQuestionIndex++;
-        showQuestion();
-      }, 1500);
-    }
-    
-    function showQuizResults() {
-      document.getElementById('quiz-container').classList.add('hidden');
-      document.getElementById('quiz-results').classList.remove('hidden');
-      
-      document.getElementById('quiz-score').textContent = `${quizScore} / ${currentQuestions.length}`;
-      
-      // Save score
-      fetch('/api/quiz/submit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          course_id: courseId,
-          lesson_id: lessonId,
-          score: quizScore,
-          total: currentQuestions.length,
-          quiz_type: 'course'
-        })
-      });
-    }
-    
-    function closeEngagementModal() {
-      document.getElementById('engagement-modal').classList.remove('active');
-      document.getElementById('activity-options').classList.remove('hidden');
-      document.getElementById('break-timer').classList.add('hidden');
-      document.getElementById('quiz-container').classList.add('hidden');
-      document.getElementById('quiz-results').classList.add('hidden');
-      
-      // Reset state
-      engagementTriggered = false;
-      negativeEmotionCount = 0;
-      
-      // Resume video
-      if (player && player.playVideo) {
-        player.playVideo();
+      } catch (err) {
+        console.error('Error marking lesson complete:', err);
       }
     }
-    
-    // Enable webcam on click
-    document.querySelector('.webcam-container').addEventListener('click', startEmotionDetection);
+
+    // Initialize on load
+    window.addEventListener('load', initEmotionDetection);
   </script>
 </body>
 </html>
