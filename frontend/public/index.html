@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EmoLearn - Emotion Aware AI Virtual Teaching System</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/auth.css">
+    <link rel="stylesheet" href="styles/courses.css">
+    <link rel="stylesheet" href="styles/lesson.css">
+    <link rel="stylesheet" href="styles/dashboard.css">
+    <link rel="stylesheet" href="styles/admin.css">
+    <link rel="stylesheet" href="styles/emotion.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="#" class="logo" onclick="showPage('home')">
+                <span class="logo-icon">🎓</span>
+                <span class="logo-text">EmoLearn</span>
+            </a>
+            <div class="nav-links" id="navLinks">
+                <a href="#" onclick="showPage('home')">Home</a>
+                <a href="#" onclick="showPage('courses')">Courses</a>
+                <a href="#" onclick="showPage('dashboard')" id="navDashboard" style="display:none">My Learning</a>
+                <a href="#" onclick="showPage('certificates')" id="navCertificates" style="display:none">Certificates</a>
+                <a href="#" onclick="showPage('admin')" id="navAdmin" style="display:none">Admin</a>
+            </div>
+            <div class="nav-auth" id="navAuth">
+                <button class="btn btn-outline" onclick="showAuthModal('login')">Login</button>
+                <button class="btn btn-primary" onclick="showAuthModal('register')">Sign Up</button>
+            </div>
+            <div class="nav-user" id="navUser" style="display:none">
+                <span id="userName"></span>
+                <button class="btn btn-outline" onclick="logout()">Logout</button>
+            </div>
+            <button class="menu-toggle" onclick="toggleMenu()">☰</button>
+        </div>
+    </nav>
+
+    <!-- Auth Modal -->
+    <div class="modal" id="authModal">
+        <div class="modal-content">
+            <span class="close" onclick="closeAuthModal()">&times;</span>
+            <h2 id="authTitle">Login</h2>
+            <form id="authForm" onsubmit="handleAuth(event)">
+                <div class="form-group" id="usernameGroup">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" required>
+                </div>
+                <div class="form-group" id="emailGroup" style="display:none">
+                    <label for="email">Email</label>
+                    <input type="email" id="email">
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block" id="authBtn">Login</button>
+            </form>
+            <p class="auth-switch">
+                <span id="authSwitchText">Don't have an account?</span>
+                <a href="#" onclick="toggleAuthMode()" id="authSwitchLink">Sign Up</a>
+            </p>
+            <p class="admin-login-link">
+                <a href="#" onclick="showAdminLogin()">Admin Login</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main id="mainContent">
+        <!-- Home Page -->
+        <div id="homePage" class="page">
+            <section class="hero">
+                <div class="hero-content">
+                    <h1>Learn Smarter with Emotion AI</h1>
+                    <p>Experience adaptive learning that responds to your emotional state. Our AI monitors your engagement and creates personalized activities to keep you focused and motivated.</p>
+                    <button class="btn btn-primary btn-lg" onclick="showPage('courses')">Explore Courses</button>
+                </div>
+                <div class="hero-image">
+                    <div class="emotion-demo">
+                        <div class="emotion-icon">😊</div>
+                        <div class="emotion-label">Happy Learning</div>
+                    </div>
+                </div>
+            </section>
+            
+            <section class="features">
+                <h2>Why EmoLearn?</h2>
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">🎥</div>
+                        <h3>Video Courses</h3>
+                        <p>Learn from high-quality video lessons powered by YouTube integration</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">😊</div>
+                        <h3>Emotion Detection</h3>
+                        <p>Our AI monitors your engagement and adapts the learning experience</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🧠</div>
+                        <h3>AI Quizzes</h3>
+                        <p>Get personalized quizzes generated by AI to test your knowledge</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">📜</div>
+                        <h3>Certificates</h3>
+                        <p>Earn verifiable certificates upon course completion</p>
+                    </div>
+                </div>
+            </section>
+            
+            <section class="privacy-notice">
+                <div class="privacy-content">
+                    <h3>🔒 Privacy First</h3>
+                    <p>Your privacy is important to us. Webcam is used only for real-time emotion detection. No video recordings are stored. All data remains private on your device.</p>
+                </div>
+            </section>
+        </div>
+
+        <!-- Courses Page -->
+        <div id="coursesPage" class="page" style="display:none">
+            <div class="courses-header">
+                <h1>Explore Our Courses</h1>
+                <p>Start your learning journey today</p>
+            </div>
+            <div class="courses-grid" id="coursesGrid">
+                <!-- Course cards will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Course Detail Page -->
+        <div id="courseDetailPage" class="page" style="display:none">
+            <div class="course-detail">
+                <div class="course-info">
+                    <button class="btn btn-outline" onclick="showPage('courses')">← Back to Courses</button>
+                    <h1 id="courseDetailTitle"></h1>
+                    <p class="course-meta">
+                        <span id="courseDetailInstructor"></span> • 
+                        <span id="courseDetailDifficulty"></span> • 
+                        <span id="courseDetailLessons"></span> lessons
+                    </p>
+                    <p id="courseDetailDescription"></p>
+                    <button class="btn btn-primary btn-lg" id="enrollBtn" onclick="enrollInCourse()">Enroll Now</button>
+                    <button class="btn btn-primary btn-lg" id="continueBtn" onclick="continueLearning()" style="display:none">Continue Learning</button>
+                </div>
+                <div class="course-thumbnail">
+                    <img id="courseDetailThumbnail" src="" alt="Course thumbnail">
+                </div>
+            </div>
+            <div class="lessons-preview" id="lessonsPreview">
+                <h2>Course Content</h2>
+                <div class="lessons-list" id="lessonsList">
+                    <!-- Lessons will be loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Lesson Page -->
+        <div id="lessonPage" class="page" style="display:none">
+            <div class="lesson-container">
+                <div class="lesson-main">
+                    <div class="video-section">
+                        <div class="video-wrapper">
+                            <iframe id="videoPlayer" src="" frameborder="0" allowfullscreen allow="autoplay; encrypted-media"></iframe>
+                        </div>
+                        <div class="lesson-info">
+                            <h1 id="lessonTitle"></h1>
+                            <p id="lessonDescription"></p>
+                        </div>
+                        <div class="lesson-nav">
+                            <button class="btn btn-outline" id="prevLessonBtn" onclick="prevLesson()">← Previous</button>
+                            <button class="btn btn-primary" id="nextLessonBtn" onclick="nextLesson()">Next →</button>
+                            <button class="btn btn-success" id="completeLessonBtn" onclick="markComplete()">Mark Complete ✓</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Emotion Detection Panel -->
+                    <div class="emotion-panel" id="emotionPanel">
+                        <div class="emotion-header">
+                            <h3>🎭 Engagement Monitor</h3>
+                            <button class="btn btn-sm" onclick="toggleEmotionDetection()">
+                                <span id="emotionToggleText">Start</span>
+                            </button>
+                        </div>
+                        <div class="emotion-status" id="emotionStatus" style="display:none">
+                            <video id="webcam" autoplay playsinline style="display:none"></video>
+                            <canvas id="emotionCanvas" style="display:none"></canvas>
+                            <div class="emotion-display">
+                                <div class="emotion-emoji" id="emotionEmoji">😊</div>
+                                <div class="emotion-details">
+                                    <p><strong>Emotion:</strong> <span id="currentEmotion">Detecting...</span></p>
+                                    <p><strong>Confidence:</strong> <span id="emotionConfidence">--</span></p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="privacy-notice-small">
+                            <small>🔒 Webcam used only for emotion detection. No recordings stored.</small>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="lesson-sidebar">
+                    <h3>Course Content</h3>
+                    <div class="curriculum" id="curriculum">
+                        <!-- Curriculum will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Engagement Activity Modal -->
+        <div class="modal" id="engagementModal">
+            <div class="modal-content engagement-modal">
+                <div class="engagement-header">
+                    <h2>💡 Let's Refresh Your Mind!</h2>
+                    <p>We noticed you might need a quick engagement boost.</p>
+                </div>
+                <div class="engagement-options">
+                    <button class="engagement-option" onclick="startBreak()">
+                        <span class="option-icon">☕</span>
+                        <span class="option-title">Take a Break</span>
+                        <span class="option-desc">2-minute rest to recharge</span>
+                    </button>
+                    <button class="engagement-option" onclick="startQuiz()">
+                        <span class="option-icon">📝</span>
+                        <span class="option-title">Course Quiz</span>
+                        <span class="option-desc">5 questions to test knowledge</span>
+                    </button>
+                    <button class="engagement-option" onclick="startLogicalQuiz()">
+                        <span class="option-icon">🧩</span>
+                        <span class="option-title">Brain Teasers</span>
+                        <span class="option-desc">Logical puzzles to wake up</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Break Timer Modal -->
+        <div class="modal" id="breakModal">
+            <div class="modal-content break-modal">
+                <h2>☕ Take a Break</h2>
+                <p>Step away, stretch, and return refreshed!</p>
+                <div class="timer" id="breakTimer">2:00</div>
+                <button class="btn btn-primary" onclick="skipBreak()">Skip Break</button>
+            </div>
+        </div>
+
+        <!-- Quiz Modal -->
+        <div class="modal" id="quizModal">
+            <div class="modal-content quiz-modal">
+                <div class="quiz-header">
+                    <h2 id="quizTitle">Quiz Time!</h2>
+                    <span class="quiz-progress" id="quizProgress">Question 1/5</span>
+                </div>
+                <div class="quiz-content" id="quizContent">
+                    <!-- Quiz questions will be loaded here -->
+                </div>
+                <div class="quiz-result" id="quizResult" style="display:none">
+                    <h3>🎉 Great Job!</h3>
+                    <p>Your score: <strong id="scoreDisplay">0/5</strong></p>
+                    <p id="scoreMessage">Your mind is refreshed. Let's continue learning!</p>
+                    <button class="btn btn-primary" onclick="closeQuiz()">Continue Learning</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Page -->
+        <div id="dashboardPage" class="page" style="display:none">
+            <div class="dashboard-header">
+                <h1>My Learning Dashboard</h1>
+            </div>
+            <div class="dashboard-stats">
+                <div class="stat-card">
+                    <div class="stat-icon">📚</div>
+                    <div class="stat-value" id="statCourses">0</div>
+                    <div class="stat-label">Enrolled Courses</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-value" id="statCompleted">0</div>
+                    <div class="stat-label">Completed</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📊</div>
+                    <div class="stat-value" id="statQuizzes">0</div>
+                    <div class="stat-label">Quizzes Taken</div>
+                </div>
+            </div>
+            <div class="dashboard-courses">
+                <h2>My Courses</h2>
+                <div class="enrolled-courses" id="enrolledCourses">
+                    <!-- Enrolled courses will be loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Certificates Page -->
+        <div id="certificatesPage" class="page" style="display:none">
+            <div class="certificates-header">
+                <h1>My Certificates</h1>
+                <p>Your achievements and completed courses</p>
+            </div>
+            <div class="certificates-grid" id="certificatesGrid">
+                <!-- Certificates will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Admin Page -->
+        <div id="adminPage" class="page" style="display:none">
+            <div class="admin-header">
+                <h1>Course Management</h1>
+                <button class="btn btn-primary" onclick="showCreateCourse()">+ Add Course</button>
+            </div>
+            
+            <div class="admin-tabs">
+                <button class="admin-tab active" onclick="showAdminTab('courses')">Courses</button>
+                <button class="admin-tab" onclick="showAdminTab('lessons')">Lessons</button>
+            </div>
+            
+            <div class="admin-content" id="adminCoursesTab">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Title</th>
+                            <th>Instructor</th>
+                            <th>Difficulty</th>
+                            <th>Lessons</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminCoursesList">
+                        <!-- Courses will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="admin-content" id="adminLessonsTab" style="display:none">
+                <div class="lesson-form">
+                    <h3>Add New Lesson</h3>
+                    <form onsubmit="addLesson(event)">
+                        <div class="form-group">
+                            <label>Course</label>
+                            <select id="lessonCourseSelect" required>
+                                <!-- Courses will be loaded here -->
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Lesson Title</label>
+                            <input type="text" id="lessonTitleInput" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Description</label>
+                            <textarea id="lessonDescInput"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>YouTube URL</label>
+                            <input type="url" id="lessonVideoInput" placeholder="https://www.youtube.com/watch?v=..." required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Add Lesson</button>
+                    </form>
+                </div>
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Course</th>
+                            <th>Title</th>
+                            <th>Order</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminLessonsList">
+                        <!-- Lessons will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Create Course Modal -->
+        <div class="modal" id="createCourseModal">
+            <div class="modal-content">
+                <span class="close" onclick="closeCreateCourseModal()">&times;</span>
+                <h2>Create New Course</h2>
+                <form onsubmit="createCourse(event)">
+                    <div class="form-group">
+                        <label>Course Title</label>
+                        <input type="text" id="courseTitleInput" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Instructor</label>
+                        <input type="text" id="courseInstructorInput" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="courseDescInput" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Difficulty</label>
+                        <select id="courseDifficultyInput">
+                            <option value="Beginner">Beginner</option>
+                            <option value="Intermediate">Intermediate</option>
+                            <option value="Advanced">Advanced</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Thumbnail URL</label>
+                        <input type="url" id="courseThumbnailInput" placeholder="https://...">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Create Course</button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <p>© 2024 EmoLearn - Emotion Aware AI Virtual Teaching System</p>
+            <p class="privacy-footer">🔒 Webcam is used only for emotion detection. No recordings stored.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.10.0/dist/tf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/courses.js"></script>
+    <script src="js/lesson.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/admin.js"></script>
+    <script src="js/emotion.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
